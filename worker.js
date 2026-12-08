@@ -21,7 +21,7 @@ self.onmessage = async e => {
     try {
       if (m.device === "webgpu") {
         try { await load("webgpu", "q4"); self.postMessage({ type: "ready", device: "webgpu" }); return; }
-        catch (err) { self.postMessage({ type: "note", msg: "webgpu-failed" }); }
+        catch (err) { self.postMessage({ type: "note", msg: "webgpu-failed: " + String(err && err.message || err) }); }
       }
       await load("wasm", "q8");
       self.postMessage({ type: "ready", device: "wasm" });
