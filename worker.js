@@ -19,14 +19,10 @@ self.onmessage = async e => {
   const m = e.data;
   if (m.type === "load") {
     try {
-      if (m.device === "webgpu") {
-        try { await load("webgpu", "q4"); self.postMessage({ type: "ready", device: "webgpu" }); return; }
-        catch (err) { self.postMessage({ type: "note", msg: "webgpu-failed: " + String(err && err.message || err) }); }
-      }
-      await load("wasm", "q8");
-      self.postMessage({ type: "ready", device: "wasm" });
+      await load(m.device, m.device === "webgpu" ? "q4" : "q8");
+      self.postMessage({ type: "ready", device: m.device });
     } catch (err) {
-      self.postMessage({ type: "error", stage: "load", msg: String(err && err.message || err) });
+      self.postMessage({ type: "error", stage: "load", device: m.device, msg: String(err && err.message || err) });
     }
   }
   if (m.type === "run") {

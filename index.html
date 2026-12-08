@@ -425,7 +425,7 @@ function finish(){
 let worker=null,ready=false,loading=false,queue=[],busy=false,jid=0,files={};
 function initWorker(){
   if(worker)return;
-  worker=new Worker("worker.js?v=2",{type:"module"});
+  worker=new Worker("worker.js?v=3",{type:"module"});
   worker.onerror=e=>{loading=false;$("mdlState").textContent="تعذّر تشغيل عامل النموذج: "+(e.message||"خطأ في التحميل");setStatus("","تعذّر تجهيز التسميع. أعيدي المحاولة لاحقًا.");worker=null};
   worker.onmessage=e=>{
     const m=e.data;
@@ -440,12 +440,17 @@ function initWorker(){
     if(m.type==="result"){busy=false;if(R.active||queue.length===0)applyHeard(m.text);pump()}
     if(m.type==="note")console.warn(m.msg);
     if(m.type==="error"){busy=false;loading=false;
+      if(m.stage==="load"&&m.device==="webgpu"){worker.terminate();worker=null;useGpu=false;loading=false;loadModel();return}
       if(m.stage==="load"){setStatus("","تعذّر تحميل نموذج التسميع. تأكدي من الإنترنت ثم أعيدي المحاولة.");$("mdlState").textContent="تعذّر التحميل. ("+(m.msg||"").slice(0,200)+")";worker.terminate();worker=null;stopMic()}
       pump()}
   };
 }
-function loadModel(){initWorker();if(ready||loading)return;loading=true;files={};
-  worker.postMessage({type:"load",device:navigator.gpu?"webgpu":"wasm"});setStatus("work","جارٍ تجهيز نموذج التسميع…")}
+let useGpu=null;
+async function loadModel(){
+  if(ready||loading)return;loading=true;files={};setStatus("work","جارٍ تجهيز نموذج التسميع…");
+  if(useGpu===null){try{useGpu=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){useGpu=false}}
+  initWorker();worker.postMessage({type:"load",device:useGpu?"webgpu":"wasm"});
+}
 function pump(){if(!ready||busy||!queue.length)return;busy=true;const a=queue.shift();worker.postMessage({type:"run",id:++jid,audio:a},[a.buffer]);if(R.active)setStatus("work","أستمع وأتحقق…")}
 
 let stream=null,ctx=null,proc=null,src=null,wake=null;
