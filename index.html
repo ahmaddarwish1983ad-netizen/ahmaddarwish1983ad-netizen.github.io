@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رفيق الحفظ</title>
+<meta name="theme-color" content="#0d5a52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رفيق الحفظ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1615);--ink:light-dark(#132b29,#e6efec);--mute:light-dark(#5d716e,#9db1ad);--line:light-dark(#e3ebe8,#22322f);--card:light-dark(#f4f8f6,#13211f);--pri:light-dark(#0d5a52,#4fbfaf);--gold:light-dark(#b07d17,#e0b456);--ex:#2f9e6a;--md:#d99a1f;--wk:#d2556b;--un:light-dark(#c9d8d4,#3a4f4b);--no:light-dark(#eef2f1,#1a2725);--veil:light-dark(#dfe8e5,#253633)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{font-family:Amiri,serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+.wrap{max-width:820px;margin:0 auto;padding:16px max(4vw,16px) 100px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;width:100%}
+.mute{color:var(--mute);font-size:14px}
+.pri{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+section{margin-top:28px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:12px}
+.top h1{font-size:clamp(30px,6vw,42px);color:var(--pri)}
+.week{display:flex;gap:6px}.week i{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--mute)}
+.week i.on{background:var(--pri);border-color:var(--pri);color:#fff}.week i.today{outline:2px solid var(--gold);outline-offset:1px}
+.tabs{position:fixed;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{border:0;font-size:14px;border-radius:10px}.tabs button.on{background:var(--card);color:var(--pri);font-weight:600}
+@media(min-width:900px){.tabs{position:sticky;top:0;inset:auto;max-width:820px;margin:0 auto;border:0;border-bottom:1px solid var(--line)}}
+</style>
+<nav class="tabs" id="tabs">
+  <button data-t="today" class="on">ورد اليوم</button>
+  <button data-t="recite">التسميع</button>
+  <button data-t="map">الخريطة</button>
+  <button data-t="set">الإعدادات</button>
+</nav>
+<div class="wrap">
+<header class="top">
+  <div><h1>رفيق الحفظ</h1><div class="mute" id="dateLine"></div></div>
+  <div><div class="mute" style="margin-bottom:4px">أيام المراجعة هذا الأسبوع</div><div class="week" id="week"></div></div>
+</header>
+
+<style>
+.today{margin-top:20px;background:var(--card);border-radius:20px;padding:clamp(16px,3vw,26px)}
+.today h2{font-size:30px}
+.banner{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold) 16%,transparent);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);font-size:15px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:14px 0 6px}.bar b{display:block;height:100%;background:var(--pri);transition:width .4s}
+.grp{margin-top:16px}.grp h3{margin:0 0 6px;font:600 15px/1.4 inherit;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pg{font-family:Amiri,serif;font-size:22px;line-height:1.2}.pg small{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:13px;color:var(--mute);margin-inline-start:6px}
+.rate{display:flex;gap:6px;flex-wrap:wrap}.rate button{padding:0 10px;font-size:14px;border-radius:10px}
+.rate .ex{border-color:var(--ex)}.rate .md{border-color:var(--md)}.rate .wk{border-color:var(--wk)}
+.rate .ex.sel{background:var(--ex);color:#fff}.rate .md.sel{background:var(--md);color:#fff}.rate .wk.sel{background:var(--wk);color:#fff}
+.rate .go{border-color:var(--pri);color:var(--pri)}
+.done{margin-top:18px;text-align:center;font-family:Amiri,serif;font-size:22px;color:var(--pri)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:color-mix(in srgb,var(--wk) 16%,transparent);color:var(--wk);margin-inline-start:6px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:12px}
+.add label{font-size:14px;color:var(--mute)}
+@media(max-width:560px){.row{grid-template-columns:1fr}.rate button{flex:1}.add{grid-template-columns:1fr 1fr}.add button{grid-column:1/-1}}
+</style>
+<div id="v-today">
+  <main class="today">
+    <h2>ورد اليوم</h2>
+    <div class="mute" id="planNote"></div>
+    <div id="banner"></div>
+    <div class="bar"><b id="barFill" style="width:0"></b></div>
+    <div class="mute" id="barText"></div>
+    <div id="plan"></div>
+    <div id="doneMsg"></div>
+  </main>
+  <section>
+    <h2 style="font-size:26px">حفظتِ جديدًا اليوم؟</h2>
+    <div class="mute">سجّلي الصفحات الجديدة التي سمّعتها في المعهد، فتدخل في ورد التثبيت من الغد.</div>
+    <div class="add">
+      <div><label for="nFrom">من صفحة</label><input id="nFrom" type="number" inputmode="numeric" min="1" max="604"></div>
+      <div><label for="nTo">إلى صفحة</label><input id="nTo" type="number" inputmode="numeric" min="1" max="604"></div>
+      <button class="pri" id="nAdd">إضافة</button>
+    </div>
+    <div class="mute" id="nMsg" style="margin-top:6px"></div>
+  </section>
+</div>
+
+<style>
+.rhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.rhead .pgsel{display:flex;gap:6px;align-items:center}.rhead input{width:5.5em;text-align:center}
+.status{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--card);font-size:15px;min-height:44px;display:flex;align-items:center;gap:10px}
+.status .dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.status.listen .dot{background:var(--wk);animation:pulse 1.2s infinite}.status.work .dot{background:var(--gold)}
+@keyframes pulse{50%{opacity:.3}}
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.prog b{display:block;height:100%;width:0;background:var(--gold)}
+.mushaf{margin-top:14px;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,28px);font-family:"Amiri Quran",Amiri,serif;font-size:clamp(22px,4.6vw,30px);line-height:2.3;text-align:justify;background:light-dark(#fffefb,#0f1b1a)}
+.mushaf .sh{display:block;text-align:center;font-family:Amiri,serif;font-weight:700;font-size:.8em;color:var(--pri);border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);border-radius:12px;margin:8px 0;line-height:1.8}
+.mushaf .bs{display:block;text-align:center}
+.w{border-radius:6px;padding:0 1px;transition:color .25s,background .25s;cursor:pointer}
+.w.h{color:transparent;background:var(--veil)}
+.w.cur{box-shadow:0 3px 0 var(--gold)}
+.w.ok{color:var(--ink)}
+.w.bad{background:color-mix(in srgb,var(--wk) 30%,transparent)}.w.bad.shown{color:var(--wk);background:transparent;text-decoration:underline wavy var(--wk)}
+.w.fix{color:var(--md)}
+.w.hint{color:var(--ink);text-decoration:underline dotted var(--gold)}
+.w.peek{color:var(--mute)!important}
+.am{color:var(--gold);font-family:Amiri,serif;font-size:.85em}
+.mic{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin-top:12px;position:sticky;bottom:72px;z-index:3;background:var(--bg);padding:8px 0}
+.mic .big{min-height:56px;font-size:18px;border-radius:16px}
+@media(max-width:560px){.mic{grid-template-columns:repeat(3,minmax(0,1fr))}.mic .big{grid-column:1/-1}}
+.mic .big.rec{background:var(--wk);border-color:var(--wk);color:#fff}
+.sum{margin-top:14px;background:var(--card);border-radius:18px;padding:18px}
+.sum .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.sum .nums div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}.sum b{display:block;font-size:26px;font-family:Amiri,serif;color:var(--pri)}
+.heard{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.5em}
+.opts{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:14px}.opts label{display:flex;gap:6px;align-items:center;min-height:44px}
+.opts input{width:auto;min-height:auto}
+</style>
+<div id="v-recite" hidden>
+  <div class="rhead">
+    <div class="pgsel"><button id="pPrev" aria-label="الصفحة السابقة">‹</button><input id="pNum" type="number" inputmode="numeric" min="1" max="604" aria-label="رقم الصفحة"><button id="pNext" aria-label="الصفحة التالية">›</button></div>
+    <button id="pLoad">فتح الصفحة</button>
+    <div class="mute" id="pInfo"></div>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="oHide" checked> إخفاء الآيات</label>
+    <label><input type="checkbox" id="oStrict" checked> لا أتقدّم حتى أصحّح الخطأ</label>
+  </div>
+  <div class="status" id="status"><span class="dot"></span><span id="stText">اختاري صفحة ثم اضغطي «ابدئي التسميع».</span></div>
+  <div class="prog" id="progWrap" hidden><b id="progBar"></b></div>
+  <div class="heard" id="heard"></div>
+  <div class="mushaf" id="mushaf"><span class="mute" style="font-family:inherit;font-size:16px">لم تُفتح صفحة بعد.</span></div>
+  <div class="mic">
+    <button class="big pri" id="micB">ابدئي التسميع</button>
+    <button id="hintB">الكلمة التالية</button>
+    <button id="restartB">من جديد</button>
+    <button id="finishB">إنهاء</button>
+  </div>
+  <div id="summary"></div>
+  <p class="mute">التعرّف على التلاوة يعمل على جهازك ولا يُرسَل صوتك إلى أي مكان. ينبّهك عند الكلمة الخاطئة أو المتروكة، ولا يحكم على أحكام التجويد. اضغطي على أي كلمة مخفية لتلمحيها.</p>
+</div>
+
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 14px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.juz{margin-bottom:14px}.juz h3{margin:0 0 6px;font:600 15px/1.4 inherit;display:flex;justify-content:space-between;gap:8px}
+.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.c{min-height:34px;border-radius:7px;border:0;padding:0;font-size:12px;display:grid;place-items:center;color:var(--ink)}
+.c.no{background:var(--no);color:var(--mute)}.c.un{background:var(--un)}.c.s1{background:var(--wk);color:#fff}.c.s2{background:var(--md);color:#fff}.c.s3{background:var(--ex);color:#fff}
+.c.nw{box-shadow:inset 0 -3px 0 var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.stats div{background:var(--card);border-radius:14px;padding:12px}.stats b{display:block;font-size:clamp(22px,5vw,28px);color:var(--pri);font-family:Amiri,serif}
+</style>
+<div id="v-map" hidden>
+  <section>
+    <h2 style="font-size:26px">خريطة الحفظ</h2>
+    <div class="stats" id="stats"></div>
+    <div class="legend">
+      <span><i style="background:var(--ex)"></i>ممتاز</span><span><i style="background:var(--md)"></i>متوسط</span><span><i style="background:var(--wk)"></i>ضعيف</span><span><i style="background:var(--un)"></i>لم تُقيَّم بعد</span><span><i style="background:var(--no)"></i>غير محفوظة</span><span><i style="background:var(--no);box-shadow:inset 0 -3px 0 var(--gold)"></i>حفظ جديد يُثبَّت</span>
+    </div>
+    <div id="map"></div>
+    <button id="allJuz">عرض كل الأجزاء</button>
+    <div class="mute" style="margin-top:8px">اضغطي على أي صفحة لتسميعها أو تقييمها أو تعديل حالتها.</div>
+  </section>
+</div>
+
+<style>
+.set{display:grid;gap:18px;margin-top:10px}
+.step{display:flex;align-items:center;gap:10px}.step b{min-width:2.5em;text-align:center;font-size:22px}
+.days{display:flex;flex-wrap:wrap;gap:6px}.days .on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+textarea{width:100%;min-height:80px;font:13px/1.4 monospace;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;padding:8px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+</style>
+<div id="v-set" hidden>
+  <section>
+    <h2 style="font-size:26px">الإعدادات</h2>
+    <div class="set">
+      <div><div>عدد صفحات المراجعة في اليوم</div><div class="mute">في يوم المعهد يخفّ الورد تلقائيًا.</div>
+        <div class="step"><button id="capMinus" aria-label="أقل">−</button><b id="cap"></b><button id="capPlus" aria-label="أكثر">+</button></div></div>
+      <div><div>أيام المعهد</div><div class="days" id="days"></div></div>
+      <details><summary>تعديل نطاق المحفوظ</summary>
+        <div class="mute">القديم المتقن، والجديد الذي يحتاج تثبيتًا. تبقى تقييمات الصفحات داخل النطاقين كما هي.</div>
+        <div class="two" style="margin-top:8px">
+          <div><label class="mute" for="oF">القديم من صفحة</label><input id="oF" type="number" inputmode="numeric"></div>
+          <div><label class="mute" for="oT">إلى صفحة</label><input id="oT" type="number" inputmode="numeric"></div>
+          <div><label class="mute" for="wF">الجديد من صفحة</label><input id="wF" type="number" inputmode="numeric"></div>
+          <div><label class="mute" for="wT">إلى صفحة</label><input id="wT" type="number" inputmode="numeric"></div>
+        </div>
+        <button class="pri" id="rangeSave" style="margin-top:8px">حفظ النطاق</button>
+      </details>
+      <details><summary>نموذج التسميع</summary>
+        <div class="mute">يُحمَّل مرة واحدة (نحو ١٠٠ ميغابايت) ثم يعمل دون إنترنت. يُفضَّل تحميله على شبكة Wi‑Fi.</div>
+        <button id="preload" style="margin-top:8px">تحميل النموذج الآن</button> <span class="mute" id="mdlState"></span>
+      </details>
+      <details><summary>نقل التقدّم بين الأجهزة</summary>
+        <div class="mute">التقدّم محفوظ على هذا الجهاز. لنقله: انسخي الرمز هنا والصقيه في الجهاز الآخر. يقبل أيضًا رمز «رفيق المراجعة» القديم.</div>
+        <button id="copyB" style="margin-top:8px">نسخ رمز التقدّم</button>
+        <textarea id="impT" placeholder="الصقي الرمز هنا" style="margin-top:8px"></textarea>
+        <button id="impB">استيراد</button> <span class="mute" id="bMsg"></span>
+      </details>
+    </div>
+  </section>
+</div>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:9}
+.modal.open{display:flex}
+.sheet{background:var(--bg);border-radius:20px;padding:20px;width:min(460px,100%);display:grid;gap:12px;margin-bottom:env(safe-area-inset-bottom)}
+.sheet h2{font-size:28px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script src="align.js"></script>
+<script>
+{
+const SN="الفاتحة،البقرة،آل عمران،النساء،المائدة،الأنعام،الأعراف،الأنفال،التوبة،يونس،هود،يوسف،الرعد،إبراهيم،الحجر،النحل،الإسراء،الكهف،مريم،طه،الأنبياء،الحج،المؤمنون،النور،الفرقان،الشعراء،النمل،القصص،العنكبوت،الروم،لقمان،السجدة،الأحزاب،سبأ،فاطر،يس،الصافات،ص،الزمر،غافر،فصلت،الشورى،الزخرف،الدخان،الجاثية،الأحقاف،محمد،الفتح،الحجرات،ق،الذاريات،الطور،النجم،القمر،الرحمن،الواقعة،الحديد،المجادلة،الحشر،الممتحنة،الصف،الجمعة،المنافقون،التغابن،الطلاق،التحريم،الملك،القلم،الحاقة،المعارج،نوح،الجن،المزمل،المدثر،القيامة،الإنسان،المرسلات،النبأ،النازعات،عبس،التكوير،الانفطار،المطففين،الانشقاق،البروج،الطارق،الأعلى،الغاشية،الفجر،البلد،الشمس،الليل،الضحى،الشرح،التين،العلق،القدر،البينة،الزلزلة،العاديات،القارعة،التكاثر،العصر،الهمزة،الفيل،قريش،الماعون،الكوثر،الكافرون،النصر،المسد،الإخلاص،الفلق،الناس".split("،");
+const SP=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+const JP=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const RN={1:"ضعيف",2:"متوسط",3:"ممتاز"};
+const KEY="murajaa.v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dnum=s=>{const[a,b,c]=s.split("-").map(Number);return Date.UTC(a,b-1,c)/864e5};
+let TODAY=ymd(new Date());
+const suraOf=p=>{const f=SP.indexOf(p);if(f>=0)return SN[f];let i=0;for(let k=0;k<114;k++)if(SP[k]<p)i=k;return SN[i]};
+const juzOf=p=>{let j=1;for(let k=0;k<30;k++)if(JP[k]<=p)j=k+1;return j};
+
+/* ---------- المراجعة ---------- */
+function fresh(){const s={v:1,cap:8,days:[0,3],old:[552,604],nw:[483,531],pages:{},log:{},plan:null};applyRanges(s);return s}
+function applyRanges(s){
+  const keep=s.pages;s.pages={};
+  for(let p=s.old[0];p<=s.old[1];p++)s.pages[p]=keep[p]?{...keep[p],g:keep[p].g==="n"&&keep[p].iv<14?"n":"o"}:{s:0,iv:7,last:null,n:0,g:"o"};
+  for(let p=s.nw[0];p<=s.nw[1];p++)s.pages[p]=keep[p]||{s:0,iv:1,last:null,n:0,g:"n"};
+  for(const p in keep)if(!s.pages[p]&&keep[p].added)s.pages[p]=keep[p];
+  s.plan=null;
+}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||S.v!==1)S=fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ratio(pg){if(!pg.last)return 1.05;return(dnum(TODAY)-dnum(pg.last))/pg.iv}
+function prio(p){const pg=S.pages[p];return ratio(pg)+(pg.s===1?1:0)+(pg.g==="n"?.3:0)}
+function isInst(){return S.days.includes(new Date().getDay())}
+function buildPlan(){
+  const cap=isInst()?Math.max(2,Math.round(S.cap*.6)):S.cap;
+  const due=Object.keys(S.pages).map(Number).filter(p=>ratio(S.pages[p])>=1);
+  const by=g=>due.filter(p=>S.pages[p].g===g).sort((a,b)=>prio(b)-prio(a)||a-b);
+  const N=by("n"),O=by("o");
+  let wantN=Math.min(N.length,Math.ceil(cap/2));const wantO=Math.min(O.length,cap-wantN);wantN=Math.min(N.length,cap-wantO);
+  S.plan={date:TODAY,pages:[...N.slice(0,wantN),...O.slice(0,wantO)].sort((a,b)=>a-b),rated:{}};save();
+}
+function ensurePlan(){const t=ymd(new Date());if(t!==TODAY)TODAY=t;if(!S.plan||S.plan.date!==TODAY)buildPlan()}
+ensurePlan();
+function rate(p,r){
+  const pg=S.pages[p];if(!pg)return;
+  const cap=pg.g==="n"?10:24;
+  if(pg.d!==TODAY){pg.b=pg.iv;pg.d=TODAY;S.log[TODAY]=(S.log[TODAY]||0)+1}else pg.iv=pg.b;
+  if(r===1)pg.iv=1;else if(r===2)pg.iv=Math.min(cap,Math.max(2,Math.round(pg.iv*1.4)));else pg.iv=Math.min(cap,Math.max(3,Math.round(pg.iv*2.2)));
+  if(pg.g==="n"&&r===3&&pg.iv>=10&&pg.s===3)pg.g="o";
+  pg.s=r;pg.last=TODAY;pg.n++;
+  if(S.plan&&S.plan.pages.includes(p))S.plan.rated[p]=r;
+  save();render();
+}
+function renderTop(){
+  const d=new Date();
+  $("dateLine").textContent=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
+  const base=new Date(d);base.setDate(d.getDate()-((d.getDay()+1)%7));
+  let h="";for(let i=0;i<7;i++){const x=new Date(base);x.setDate(base.getDate()+i);const k=ymd(x);h+=`<i class="${S.log[k]?"on":""} ${k===TODAY?"today":""}" title="${DAYS[x.getDay()]}">${"حنثرخجس"[x.getDay()]}</i>`}
+  $("week").innerHTML=h;
+}
+function rateBtns(p,r,go){return `<div class="rate">${go?`<button class="go" data-go="${p}">سمّعي</button>`:""}${[3,2,1].map(v=>`<button class="${["","wk","md","ex"][v]} ${r===v?"sel":""}" data-p="${p}" data-r="${v}">${RN[v]}</button>`).join("")}</div>`}
+function renderPlan(){
+  const P=S.plan.pages,R=S.plan.rated,done=P.filter(p=>R[p]).length;
+  $("banner").innerHTML=isInst()?`<p class="banner">اليوم يوم المعهد، فالورد أخف من المعتاد. بعد الدرس سجّلي الصفحات الجديدة في الأسفل.</p>`:"";
+  $("planNote").textContent=P.length?`${ar(P.length)} صفحات. سمّعي كل صفحة بصوتك، أو اقرئيها غيبًا ثم قيّمي نفسك بصدق.`:"";
+  $("barFill").style.width=P.length?(done/P.length*100)+"%":"100%";
+  $("barText").textContent=P.length?`أنجزتِ ${ar(done)} من ${ar(P.length)}`:"";
+  $("plan").innerHTML=[["n","تثبيت الجديد"],["o","مراجعة القديم"]].map(([g,t])=>{
+    const ps=P.filter(p=>S.pages[p]&&S.pages[p].g===g);if(!ps.length)return"";
+    return `<div class="grp"><h3>${t}</h3>`+ps.map(p=>`<div class="row"><div class="pg">صفحة ${ar(p)}<small>${suraOf(p)}${S.pages[p].s===1&&!R[p]?'<span class="tag">تحتاج عناية</span>':""}</small></div>${rateBtns(p,R[p],1)}</div>`).join("")+"</div>";
+  }).join("")||`<p class="done">لا شيء مستحق اليوم. استريحي، أو سمّعي ما تحبين من الخريطة.</p>`;
+  $("doneMsg").innerHTML=P.length&&done===P.length?`<p class="done">تقبّل الله منكِ، أتممتِ ورد اليوم.</p>`:"";
+}
+let showAll=false;
+function renderMap(){
+  const mem=Object.keys(S.pages).map(Number);
+  let js=showAll?[...Array(30).keys()].map(i=>30-i):[...new Set(mem.map(juzOf))].sort((a,b)=>b-a);
+  $("map").innerHTML=js.map(j=>{
+    const a=JP[j-1],b=j<30?JP[j]-1:604;let cells="",cnt=0;
+    for(let p=a;p<=b;p++){const pg=S.pages[p];if(pg)cnt++;const cls=pg?(pg.s?"s"+pg.s:"un")+(pg.g==="n"?" nw":""):"no";cells+=`<button class="c ${cls}" data-m="${p}" aria-label="صفحة ${p}">${ar(p)}</button>`}
+    return `<div class="juz"><h3><span>الجزء ${ar(j)}</span><span class="mute">${ar(cnt)} من ${ar(b-a+1)} صفحة</span></h3><div class="cells">${cells}</div></div>`;
+  }).join("")||`<p class="mute">لا توجد صفحات محفوظة بعد.</p>`;
+  $("allJuz").textContent=showAll?"عرض المحفوظ فقط":"عرض كل الأجزاء";
+  const v=Object.values(S.pages),c=s=>v.filter(x=>x.s===s).length;
+  $("stats").innerHTML=`<div><b>${ar(v.length)}</b><span class="mute">صفحة محفوظة</span></div><div><b>${ar(c(3))}</b><span class="mute">متقنة</span></div><div><b>${ar(c(1))}</b><span class="mute">تحتاج عناية</span></div>`;
+}
+function renderSet(){
+  $("cap").textContent=ar(S.cap);
+  $("days").innerHTML=[6,0,1,2,3,4,5].map(d=>`<button data-d="${d}" class="${S.days.includes(d)?"on":""}">${DAYS[d]}</button>`).join("");
+  $("oF").value=S.old[0];$("oT").value=S.old[1];$("wF").value=S.nw[0];$("wT").value=S.nw[1];
+}
+function render(){renderTop();renderPlan();renderMap();renderSet()}
+
+function openPage(p){
+  const pg=S.pages[p];
+  let h=`<h2>صفحة ${ar(p)}</h2><div class="mute">سورة ${suraOf(p)}، الجزء ${ar(juzOf(p))}</div><button class="pri" data-act="recite">سمّعي هذه الصفحة</button>`;
+  if(pg){
+    h+=`<div>${pg.s?"آخر تقييم: "+RN[pg.s]:"لم تُقيَّم بعد"}${pg.last?" — "+new Date(pg.last+"T12:00").toLocaleDateString("ar-EG",{day:"numeric",month:"long"}):""}</div>`;
+    h+=`<div class="rate">${[3,2,1].map(v=>`<button class="${["","wk","md","ex"][v]}" data-sr="${v}">${RN[v]}</button>`).join("")}</div>`;
+    h+=`<button data-act="${pg.g==="n"?"toOld":"toNew"}">${pg.g==="n"?"نقلها إلى القديم المتقن":"إعادتها إلى التثبيت"}</button><button data-act="del">ليست محفوظة</button>`;
+  }else h+=`<button data-act="addNew">أضيفيها كحفظ جديد</button>`;
+  h+=`<button data-act="close">إغلاق</button>`;
+  $("sheet").innerHTML=h;$("sheet").dataset.p=p;$("modal").classList.add("open");
+}
+function closeM(){$("modal").classList.remove("open")}
+
+/* ---------- التبويبات ---------- */
+function tab(t){for(const b of $("tabs").children)b.classList.toggle("on",b.dataset.t===t);for(const v of["today","recite","map","set"])$("v-"+v).hidden=v!==t;window.scrollTo(0,0)}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)tab(b.dataset.t)});
+
+/* ---------- نص المصحف ---------- */
+const BASM=HIFZ.tokens("بسم الله الرحمن الرحيم").join(" ");
+async function fetchPage(p){
+  const ck="page.v1."+p;
+  try{const c=localStorage.getItem(ck);if(c)return JSON.parse(c)}catch(e){}
+  let ayahs=null;
+  try{
+    const r=await fetch(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`);const j=await r.json();
+    ayahs=j.data.ayahs.map(a=>({s:a.surah.number,n:a.numberInSurah,t:a.text}));
+  }catch(e){
+    const r=await fetch(`https://api.quran.com/api/v4/verses/by_page/${p}?fields=text_uthmani&per_page=50`);const j=await r.json();
+    ayahs=j.verses.map(v=>{const[s,n]=v.verse_key.split(":").map(Number);return{s,n,t:v.text_uthmani}});
+  }
+  for(const a of ayahs){ // حذف البسملة الملحقة بأول آية من السورة
+    if(a.n===1&&a.s!==1){const w=a.t.trim().split(/\s+/);if(HIFZ.tokens(w.slice(0,4).join(" ")).join(" ")===BASM)a.t=w.slice(4).join(" ")}
+  }
+  try{localStorage.setItem(ck,JSON.stringify(ayahs))}catch(e){}
+  return ayahs;
+}
+
+/* ---------- التسميع ---------- */
+let R={p:0,W:[],E:[],EI:[],ptr:0,att:{},hints:0,active:false};
+function setStatus(cls,t){$("status").className="status "+cls;$("stText").textContent=t}
+async function openRecite(p){
+  p=Math.min(604,Math.max(1,p|0));$("pNum").value=p;tab("recite");stopMic();
+  $("summary").innerHTML="";$("heard").textContent="";
+  $("pInfo").textContent=`سورة ${suraOf(p)}، الجزء ${ar(juzOf(p))}`;
+  $("mushaf").innerHTML=`<span class="mute" style="font-size:16px;font-family:inherit">جارٍ تحميل الصفحة…</span>`;
+  let ay;try{ay=await fetchPage(p)}catch(e){$("mushaf").innerHTML=`<span class="mute" style="font-size:16px;font-family:inherit">تعذّر تحميل الصفحة. تأكدي من الاتصال بالإنترنت ثم أعيدي المحاولة.</span>`;return}
+  R={p,W:[],E:[],EI:[],ptr:0,att:{},hints:0,active:false};
+  let h="";
+  for(const a of ay){
+    if(a.n===1){h+=`<span class="sh">سورة ${esc(SN[a.s-1])}</span>`;if(a.s!==1&&a.s!==9)h+=`<span class="bs">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>`}
+    for(const w of a.t.trim().split(/\s+/)){
+      const n=HIFZ.norm(w),i=R.W.length;R.W.push({t:w,n,st:n?"h":"x"});
+      if(n){R.EI.push(i);R.E.push(n)}
+      h+=`<span class="w" data-i="${i}">${esc(w)}</span> `;
+    }
+    h+=`<span class="am">﴿${ar(a.n)}﴾</span> `;
+  }
+  $("mushaf").innerHTML=h;paint();
+  setStatus("",S.pages[p]?"الصفحة جاهزة. اضغطي «ابدئي التسميع» ثم اقرئي من الذاكرة.":"هذه الصفحة ليست ضمن محفوظك، ويمكنك تسميعها مع ذلك.");
+}
+function paint(){
+  const hide=$("oHide").checked,cur=R.EI[R.ptr];
+  for(const el of $("mushaf").querySelectorAll(".w")){
+    const i=+el.dataset.i,w=R.W[i];let c="w";
+    if(w.st==="h"||w.st==="bad")c+=hide?" h":"";
+    if(w.st==="ok")c+=" ok";if(w.st==="fix")c+=" fix";if(w.st==="hint")c+=" hint";
+    if(w.st==="bad"){c+=" bad";if(w.shown||!hide)c+=" shown"}
+    if(i===cur&&R.active)c+=" cur";
+    el.className=c;
+  }
+}
+function applyHeard(text){
+  let H=HIFZ.tokens(text);H=HIFZ.stripOpeners(H,R.E[R.ptr]);
+  if(!H.length)return;
+  $("heard").textContent="سمعتُ: "+text.trim();
+  const {ops,noise}=HIFZ.align(R.E,R.ptr,H);
+  if(noise){setStatus("listen","لم تُطابق القراءة موضعك. تابعي من الكلمة المُعلَّمة.");return}
+  const strict=$("oStrict").checked;let stop=false,mist=0;
+  for(const o of ops){
+    if(stop)break;
+    const w=R.W[R.EI[o.j]];
+    if(o.t==="m"){w.st=w.st==="bad"?"fix":(w.st==="hint"?"hint":"ok");R.ptr=Math.max(R.ptr,o.j+1)}
+    else{
+      mist++;w.heard=o.h||"";R.att[o.j]=(R.att[o.j]||0)+1;
+      if(w.st!=="ok"&&w.st!=="fix"&&w.st!=="hint")w.st="bad";
+      if(R.att[o.j]>=2)w.shown=1;
+      if(strict){R.ptr=o.j;stop=true}else{w.shown=1;R.ptr=Math.max(R.ptr,o.j+1)}
+    }
+  }
+  paint();scrollCur();
+  if(R.ptr>=R.E.length){finish();return}
+  setStatus("listen",mist?"انتبهي: الكلمة المُعلَّمة بالأحمر فيها خطأ أو سقطت. أعيدي من موضعها.":"أحسنتِ، تابعي.");
+}
+function scrollCur(){const el=$("mushaf").querySelector(`.w[data-i="${R.EI[R.ptr]}"]`);if(el){const r=el.getBoundingClientRect();if(r.top>innerHeight*.6||r.top<80)el.scrollIntoView({block:"center",behavior:"smooth"})}}
+function finish(){
+  stopMic();R.active=false;paint();
+  const bad=R.W.filter(w=>w.st==="bad"||w.st==="fix").length,read=R.W.filter(w=>w.st!=="h"&&w.st!=="x").length,tot=R.E.length;
+  const sug=bad+R.hints===0&&read===tot?3:bad+R.hints<=3?2:1;
+  $("summary").innerHTML=`<div class="sum"><h2 style="font-size:24px">نتيجة تسميع صفحة ${ar(R.p)}</h2>
+  <div class="nums"><div><b>${ar(read)}/${ar(tot)}</b><span class="mute">كلمة</span></div><div><b>${ar(bad)}</b><span class="mute">خطأ</span></div><div><b>${ar(R.hints)}</b><span class="mute">تلميح</span></div></div>
+  <div>التقييم المقترح: <b style="display:inline;font-size:20px">${RN[sug]}</b>. اختاري التقييم الذي ترينه مناسبًا:</div>
+  ${rateBtns(R.p,0,0)}</div>`;
+  for(const w of R.W)if(w.st==="bad")w.shown=1;paint();
+  setStatus("","انتهى التسميع.");
+  $("summary").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- الميكروفون والنموذج ---------- */
+let worker=null,ready=false,loading=false,queue=[],busy=false,jid=0,files={};
+function initWorker(){
+  if(worker)return;
+  worker=new Worker("worker.js",{type:"module"});
+  worker.onmessage=e=>{
+    const m=e.data;
+    if(m.type==="progress"&&m.p&&m.p.file){
+      if(m.p.status==="progress"){files[m.p.file]=[m.p.loaded||0,m.p.total||0]}
+      const v=Object.values(files),L=v.reduce((a,b)=>a+b[0],0),T=v.reduce((a,b)=>a+b[1],0);
+      if(T){$("progWrap").hidden=false;$("progBar").style.width=(L/T*100)+"%";
+        const t=`جارٍ تحميل نموذج التسميع: ${ar(Math.round(L/1048576))} من ${ar(Math.round(T/1048576))} ميغابايت (مرة واحدة فقط)`;setStatus("work",t);$("mdlState").textContent=t}
+    }
+    if(m.type==="ready"){ready=true;loading=false;$("progWrap").hidden=true;$("mdlState").textContent="النموذج جاهز على هذا الجهاز.";
+      if(R.active)setStatus("listen","أستمع إليكِ… ابدئي القراءة.");else setStatus("","النموذج جاهز.");pump()}
+    if(m.type==="result"){busy=false;if(R.active||queue.length===0)applyHeard(m.text);pump()}
+    if(m.type==="error"){busy=false;loading=false;
+      if(m.stage==="load"){setStatus("","تعذّر تحميل نموذج التسميع. تأكدي من الإنترنت ثم أعيدي المحاولة.");$("mdlState").textContent="تعذّر التحميل.";worker.terminate();worker=null;stopMic()}
+      pump()}
+  };
+}
+function loadModel(){initWorker();if(ready||loading)return;loading=true;files={};
+  worker.postMessage({type:"load",device:navigator.gpu?"webgpu":"wasm"});setStatus("work","جارٍ تجهيز نموذج التسميع…")}
+function pump(){if(!ready||busy||!queue.length)return;busy=true;const a=queue.shift();worker.postMessage({type:"run",id:++jid,audio:a},[a.buffer]);if(R.active)setStatus("work","أستمع وأتحقق…")}
+
+let stream=null,ctx=null,proc=null,src=null,wake=null;
+let seg=[],segLen=0,pre=[],speaking=false,silence=0,voiced=0,floor=0.01;
+const SR=16000;
+function resample(x,rate){if(rate===SR)return new Float32Array(x);const r=rate/SR,n=Math.floor(x.length/r),o=new Float32Array(n);for(let i=0;i<n;i++){const a=Math.floor(i*r),b=Math.min(x.length,Math.floor((i+1)*r));let s=0;for(let k=a;k<b;k++)s+=x[k];o[i]=s/Math.max(1,b-a)}return o}
+function flush(){
+  if(voiced>=0.35*SR&&segLen>0){const a=new Float32Array(segLen);let o=0;for(const c of seg){a.set(c,o);o+=c.length}queue.push(a);pump()}
+  seg=[];segLen=0;voiced=0;speaking=false;silence=0;
+}
+function onAudio(x,rate){
+  const y=resample(x,rate);let e=0;for(let i=0;i<y.length;i++)e+=y[i]*y[i];const rms=Math.sqrt(e/y.length);
+  floor=rms<floor?rms*0.9+floor*0.1:floor*0.998+rms*0.002;
+  const th=Math.max(0.006,floor*2.6),isV=rms>th;
+  if(!speaking){pre.push(y);let pl=pre.reduce((a,b)=>a+b.length,0);while(pl>0.3*SR&&pre.length>1){pl-=pre.shift().length}
+    if(isV){speaking=true;seg=pre.slice();segLen=seg.reduce((a,b)=>a+b.length,0);pre=[];voiced=y.length;silence=0}}
+  else{seg.push(y);segLen+=y.length;if(isV){voiced+=y.length;silence=0}else silence+=y.length;
+    if(silence>0.75*SR||segLen>10*SR)flush()}
+}
+async function startMic(){
+  if(!R.E.length){setStatus("","افتحي صفحة أولًا.");return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus("","هذا المتصفح لا يتيح الميكروفون. افتحي التطبيق في Safari.");return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){setStatus("","لم يُسمح بالميكروفون. فعّليه من إعدادات Safari لهذا الموقع ثم أعيدي المحاولة.");return}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+  src=ctx.createMediaStreamSource(stream);proc=ctx.createScriptProcessor(4096,1,1);
+  proc.onaudioprocess=e=>{if(R.active)onAudio(e.inputBuffer.getChannelData(0),ctx.sampleRate)};
+  src.connect(proc);proc.connect(ctx.destination);
+  R.active=true;seg=[];segLen=0;pre=[];speaking=false;
+  $("micB").textContent="إيقاف";$("micB").classList.add("rec");
+  try{wake=await navigator.wakeLock.request("screen")}catch(e){}
+  loadModel();if(ready)setStatus("listen","أستمع إليكِ… ابدئي القراءة.");
+  paint();scrollCur();
+}
+function stopMic(){
+  if(R.active&&speaking)flush();
+  R.active=false;
+  try{proc&&proc.disconnect();src&&src.disconnect();ctx&&ctx.close();stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  proc=src=ctx=stream=null;try{wake&&wake.release()}catch(e){}wake=null;
+  $("micB").textContent="ابدئي التسميع";$("micB").classList.remove("rec");paint();
+}
+
+/* ---------- الأحداث ---------- */
+$("micB").onclick=()=>{R.active?(stopMic(),setStatus("","توقف التسميع. اضغطي للمتابعة.")):startMic()};
+$("hintB").onclick=()=>{if(R.ptr>=R.E.length)return;const w=R.W[R.EI[R.ptr]];if(w.st!=="ok")w.st="hint";R.hints++;R.ptr++;paint();scrollCur();if(R.ptr>=R.E.length)finish()};
+$("restartB").onclick=()=>{if(R.p)openRecite(R.p)};
+$("finishB").onclick=()=>{if(R.E.length)finish()};
+$("pLoad").onclick=()=>openRecite(+$("pNum").value||1);
+$("pPrev").onclick=()=>openRecite((+$("pNum").value||2)-1);
+$("pNext").onclick=()=>openRecite((+$("pNum").value||0)+1);
+$("oHide").onchange=paint;
+$("mushaf").addEventListener("click",e=>{const el=e.target.closest(".w");if(!el)return;const w=R.W[+el.dataset.i];
+  if(w.st==="bad"){w.shown=1;paint();if(w.heard)$("heard").textContent=`قرأتِ: ${w.heard} — والصحيح: ${w.t}`;return}
+  if(w.st==="h"&&$("oHide").checked){el.classList.remove("h");el.classList.add("peek");setTimeout(paint,1600)}});
+$("preload").onclick=loadModel;
+$("summary").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(b){rate(+b.dataset.p,+b.dataset.r);$("summary").innerHTML=`<p class="done">حُفظ التقييم: ${RN[+b.dataset.r]}.</p>`}});
+$("plan").addEventListener("click",e=>{const g=e.target.closest("button[data-go]");if(g)return openRecite(+g.dataset.go);const b=e.target.closest("button[data-r]");if(b)rate(+b.dataset.p,+b.dataset.r)});
+$("map").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)openPage(+b.dataset.m)});
+$("modal").addEventListener("click",e=>{
+  if(e.target===$("modal"))return closeM();
+  const p=+$("sheet").dataset.p,b=e.target.closest("button");if(!b)return;
+  if(b.dataset.sr){rate(p,+b.dataset.sr);return closeM()}
+  const a=b.dataset.act;
+  if(a==="recite"){closeM();return openRecite(p)}
+  if(a==="toOld"){S.pages[p].g="o";S.pages[p].iv=Math.max(7,S.pages[p].iv)}
+  if(a==="toNew"){S.pages[p].g="n";S.pages[p].iv=1}
+  if(a==="del")delete S.pages[p];
+  if(a==="addNew")S.pages[p]={s:0,iv:1,last:TODAY,n:0,g:"n",added:1};
+  save();render();closeM();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+$("allJuz").onclick=()=>{showAll=!showAll;renderMap()};
+$("nAdd").onclick=()=>{
+  let a=+$("nFrom").value,b=+$("nTo").value||a;if(a>b)[a,b]=[b,a];
+  if(!(a>=1&&b<=604)){$("nMsg").textContent="أدخلي رقم صفحة بين ١ و٦٠٤.";return}
+  let k=0;for(let p=a;p<=b;p++)if(!S.pages[p]){S.pages[p]={s:0,iv:1,last:TODAY,n:0,g:"n",added:1};k++}
+  save();render();$("nMsg").textContent=k?`أُضيفت ${ar(k)} صفحة، وتبدأ مراجعتها من الغد بإذن الله.`:"هذه الصفحات مسجّلة من قبل.";
+  $("nFrom").value=$("nTo").value="";
+};
+$("capMinus").onclick=()=>{S.cap=Math.max(2,S.cap-1);save();renderSet()};
+$("capPlus").onclick=()=>{S.cap=Math.min(30,S.cap+1);save();renderSet()};
+$("days").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const d=+b.dataset.d;S.days=S.days.includes(d)?S.days.filter(x=>x!==d):[...S.days,d];save();render()});
+$("rangeSave").onclick=()=>{
+  const n=[+$("oF").value,+$("oT").value,+$("wF").value,+$("wT").value];
+  if(n.some(x=>!(x>=1&&x<=604))||n[0]>n[1]||n[2]>n[3])return;
+  S.old=[n[0],n[1]];S.nw=[n[2],n[3]];applyRanges(S);buildPlan();render();
+};
+$("copyB").onclick=()=>{const t=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard.writeText(t).then(()=>$("bMsg").textContent="نُسخ الرمز.",()=>{$("impT").value=t;$("bMsg").textContent="انسخي الرمز من المربع."})};
+$("impB").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("impT").value.trim()))));if(o.v!==1)throw 0;S=o;ensurePlan();save();render();$("bMsg").textContent="تم الاستيراد."}catch(e){$("bMsg").textContent="الرمز غير صحيح."}};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){const t=ymd(new Date());if(t!==TODAY){ensurePlan();render()}}else if(R.active){stopMic();setStatus("","توقف التسميع لأن التطبيق انتقل إلى الخلفية.")}});
+
+$("pNum").value=(S.plan.pages.find(p=>!S.plan.rated[p]))||S.nw[0];
+render();
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
